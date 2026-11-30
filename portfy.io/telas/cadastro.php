@@ -1,3 +1,49 @@
+<?php
+session_start();
+
+require_once dirname(__DIR__) . '/Model/Usuario.php';
+require_once dirname(__DIR__) . '/DAO/Conexao.php';
+require_once dirname(__DIR__) . '/DAO/Cadastrar.php';
+require_once dirname(__DIR__) . '/DAO/Consultar.php';
+
+use gerador_portfolio\Projeto\Model\Usuario;
+use gerador_portfolio\Projeto\DAO\Cadastrar;
+use gerador_portfolio\Projeto\DAO\Consultar;
+
+$mensagemErro = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nome     = trim($_POST['nome'] ?? '');
+    $email    = trim($_POST['email'] ?? '');
+    $telefone = trim($_POST['telefone'] ?? '');
+    $senha    = $_POST['senha'] ?? '';
+
+    if (empty($nome) || empty($email) || strlen($senha) < 6) {
+        $mensagemErro = "Preencha nome, e-mail e uma senha com pelo menos 6 caracteres.";
+    } else {
+        $daoConsultar = new Consultar();
+
+        if ($daoConsultar->consultarUsuarioPorEmail($email) !== null) {
+            $mensagemErro = "Este e-mail já está cadastrado. Tente fazer login.";
+        } else {
+            $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
+            $usuario = new Usuario($nome, $email, $senhaHash, $telefone);
+            $daoCadastrar = new Cadastrar();
+
+            if ($daoCadastrar->cadastrarUsuario($usuario)) {
+                $usuarioCriado = $daoConsultar->consultarUsuarioPorEmail($email);
+                $_SESSION['usuario_id'] = $usuarioCriado ? $usuarioCriado->getId() : null;
+                $_SESSION['usuario_nome'] = $nome;
+
+                header("Location: planos.php");
+                exit;
+            } else {
+                $mensagemErro = "Erro ao cadastrar usuário. Tente novamente.";
+            }
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -14,8 +60,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
-    <!-- Seu CSS Principal -->
-    <link rel="stylesheet" href="assets/css/style.css">
+    <!-- CSS Principal -->
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body class="auth-body">
 
@@ -40,8 +86,11 @@
                         <p class="text-muted small">Comece a montar seu portfólio profissional em minutos</p>
                     </div>
 
-                    <!-- Por enquanto action aponta para planos.html para simular o fluxo -->
-                    <form action="planos.html" method="GET">
+                    <?php if (!empty($mensagemErro)): ?>
+                        <div class="alert alert-danger small py-2"><?= htmlspecialchars($mensagemErro) ?></div>
+                    <?php endif; ?>
+
+                    <form action="cadastro.php" method="POST">
                         <div class="mb-3">
                             <label for="nome" class="form-label small fw-semibold">Nome Completo</label>
                             <div class="input-group">
@@ -82,7 +131,7 @@
                     <div class="text-center mt-2">
                         <p class="small text-muted mb-0">
                             Já tem uma conta? 
-                            <a href="login.html" class="fw-semibold text-decoration-none" style="color: var(--dark-teal);">Fazer Log In</a>
+                            <a href="login.php" class="fw-semibold text-decoration-none" style="color: var(--dark-teal);">Fazer Log In</a>
                         </p>
                     </div>
                 </div>

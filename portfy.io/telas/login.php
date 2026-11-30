@@ -1,3 +1,36 @@
+<?php
+session_start();
+
+require_once dirname(__DIR__) . '/Model/Usuario.php';
+require_once dirname(__DIR__) . '/DAO/Conexao.php';
+require_once dirname(__DIR__) . '/DAO/Consultar.php';
+
+use gerador_portfolio\Projeto\DAO\Consultar;
+
+$mensagemErro = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = trim($_POST['email'] ?? '');
+    $senha = $_POST['senha'] ?? '';
+
+    if (empty($email) || empty($senha)) {
+        $mensagemErro = "Preencha seu e-mail e senha.";
+    } else {
+        $daoConsultar = new Consultar();
+        $usuario = $daoConsultar->consultarUsuarioPorEmail($email);
+
+        if ($usuario !== null && password_verify($senha, $usuario->getSenha())) {
+            $_SESSION['usuario_id'] = $usuario->getId();
+            $_SESSION['usuario_nome'] = $usuario->getNome();
+
+            header("Location: dashboard.php");
+            exit;
+        } else {
+            $mensagemErro = "E-mail ou senha incorretos.";
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -14,8 +47,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     
-    <!-- Seu CSS Principal -->
-    <link rel="stylesheet" href="assets/css/style.css">
+    <!-- CSS Principal -->
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
 <body class="auth-body">
 
@@ -40,8 +73,11 @@
                         <p class="text-muted small">Acesse seu painel para gerenciar seu portfólio</p>
                     </div>
 
-                    <!-- Por enquanto action aponta para dashboard.html para simular o fluxo -->
-                    <form action="dashboard.html" method="GET">
+                    <?php if (!empty($mensagemErro)): ?>
+                        <div class="alert alert-danger small py-2"><?= htmlspecialchars($mensagemErro) ?></div>
+                    <?php endif; ?>
+
+                    <form action="login.php" method="POST">
                         <div class="mb-3">
                             <label for="email" class="form-label small fw-semibold">E-mail</label>
                             <div class="input-group">
@@ -69,7 +105,7 @@
                     <div class="text-center mt-2">
                         <p class="small text-muted mb-0">
                             Ainda não tem conta? 
-                            <a href="cadastro.html" class="fw-semibold text-decoration-none" style="color: var(--cyan-primary);">Cadastre-se grátis</a>
+                            <a href="cadastro.php" class="fw-semibold text-decoration-none" style="color: var(--cyan-primary);">Cadastre-se grátis</a>
                         </p>
                     </div>
                 </div>
