@@ -618,3 +618,127 @@ body.tema-criativo .portfolio-work-card {
     background-color: #ffffff;
     border-color: #e7e5e4 !important;
 }
+
+/* =================================================================
+   TEMA 4: BENTO GRID MODERNO (PRO)
+   Layout em blocos modulares estilo Apple / Linear com Hero centralizado
+================================================================== */
+body.tema-bento {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+body.tema-bento #sobre .row {
+    flex-direction: column;
+    text-align: center !important;
+}
+
+body.tema-bento #sobre .col-md-5,
+body.tema-bento #sobre .col-md-7 {
+    width: 100%;
+    text-align: center !important;
+}
+
+body.tema-bento .portfolio-avatar-box {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    margin: 0 auto 1rem auto !important;
+    border: 4px solid #ffffff;
+}
+
+body.tema-bento .portfolio-bio {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+body.tema-bento #sobre .d-flex {
+    justify-content: center !important;
+}
+
+body.tema-bento .portfolio-work-card {
+    background-color: #ffffff;
+    border: none !important;
+    border-radius: 28px !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+/* =================================================================
+   TEMA 5: SIDEBAR FIXA (PRO)
+   Layout assimétrico em 2 colunas (Perfil fixo à esquerda, Projetos rolando à direita)
+================================================================== */
+@media (min-width: 992px) {
+    body.tema-sidebar {
+        background-color: #090d16;
+        color: #e2e8f0;
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        min-height: 100vh;
+    }
+
+    body.tema-sidebar header,
+    body.tema-sidebar footer {
+        grid-column: 1 / -1;
+    }
+
+    body.tema-sidebar #sobre {
+        grid-column: 1;
+        position: sticky;
+        top: 2rem;
+        align-self: start;
+        padding: 2rem !important;
+        border-right: 1px solid #1e293b;
+    }
+
+    body.tema-sidebar #sobre .row {
+        flex-direction: column;
+    }
+
+    body.tema-sidebar #sobre .col-md-5,
+    body.tema-sidebar #sobre .col-md-7 {
+        width: 100%;
+    }
+
+    body.tema-sidebar .portfolio-avatar-box {
+        width: 160px;
+        height: 160px;
+        margin-bottom: 1.5rem;
+    }
+
+    body.tema-sidebar #projetos {
+        grid-column: 2;
+        padding: 2rem 3rem !important;
+    }
+}
+
+body.tema-sidebar .portfolio-work-card {
+    background-color: #111827;
+    border-color: #1f2937 !important;
+}
+
+/* =================================================================
+   TEMA 6: EXECUTIVO CORPORATIVO (AVANÇADO)
+   Layout estruturado em lista horizontal limpa, ideal para consultores e gestores
+================================================================== */
+body.tema-executivo {
+    background-color: #fafafa;
+    color: #18181b;
+}
+
+body.tema-executivo #sobre {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e4e4e7;
+    margin-bottom: 2rem;
+}
+
+body.tema-executivo #projetos .col-md-6,
+body.tema-executivo #projetos .col-lg-4 {
+    width: 100%;
+}
+
+body.tema-executivo .portfolio-work-card {
+    background-color: #ffffff;
+    border-color: #e4e4e7 !important;
+    border-left: 5px solid var(--cor-destaque, #00b8c8) !important;
+    border-radius: 12px !important;
+}

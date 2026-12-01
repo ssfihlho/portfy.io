@@ -187,6 +187,93 @@
     </section>
 
     <!-- =================================================================
+     SEÇÃO 3: PLANOS E PREÇOS (Vitrine Pública no index.php)
+================================================================== -->
+<section id="precos" class="py-5 bg-light border-top">
+    <div class="container py-4">
+        <div class="text-center mx-auto mb-5" style="max-width: 600px;">
+            <span class="badge rounded-pill bg-info-subtle text-dark px-3 py-2 mb-2 fw-semibold">Planos & Preços</span>
+            <h2 class="section-heading fw-bold mb-2">Comece grátis e evolua no seu ritmo</h2>
+            <p class="text-muted small">Escolha o plano ideal para apresentar seus projetos e conquistar novas oportunidades.</p>
+        </div>
+
+        <div class="row g-4 justify-content-center align-items-stretch">
+            <!-- Plano Gratuito -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5 fw-bold mb-1">Plano Gratuito</h3>
+                        <p class="text-muted small mb-4">Ideal para dar os primeiros passos online</p>
+                        <div class="mb-4">
+                            <span class="display-6 fw-bold">R$ 0</span>
+                            <span class="text-muted small">/mês</span>
+                        </div>
+                        <ul class="list-unstyled d-flex flex-column gap-2 mb-5 small">
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Até <strong>3 projetos</strong> publicados</li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Templates básicos inclusos</li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Link público compartilhável</li>
+                            <li class="text-muted"><i class="bi bi-x-circle me-2"></i>Templates Pro exclusivos</li>
+                        </ul>
+                        <a href="telas/cadastro.php?plano=1" class="btn btn-outline-dark rounded-pill w-100 py-2 fw-semibold mt-auto">
+                            Começar Grátis
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plano Pro -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-2 border-info shadow rounded-4 p-4 position-relative">
+                    <span class="badge bg-info text-white rounded-pill position-absolute top-0 start-50 translate-middle px-3 py-2">
+                        Mais Popular
+                    </span>
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5 fw-bold mb-1">Plano Pro</h3>
+                        <p class="text-muted small mb-4">Para freelancers e profissionais em crescimento</p>
+                        <div class="mb-4">
+                            <span class="display-6 fw-bold">R$ 29,90</span>
+                            <span class="text-muted small">/mês</span>
+                        </div>
+                        <ul class="list-unstyled d-flex flex-column gap-2 mb-5 small">
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Até <strong>15 projetos</strong> publicados</li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Acesso aos <strong>Templates Pro</strong></li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Personalização de cores</li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Suporte prioritário</li>
+                        </ul>
+                        <a href="telas/cadastro.php?plano=2" class="btn btn-info text-white rounded-pill w-100 py-2 fw-semibold shadow-sm mt-auto">
+                            Criar Conta Pro
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plano Avançado -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                    <div class="card-body d-flex flex-column">
+                        <h3 class="h5 fw-bold mb-1">Plano Avançado</h3>
+                        <p class="text-muted small mb-4">Sem limites para criadores intensivos</p>
+                        <div class="mb-4">
+                            <span class="display-6 fw-bold">R$ 59,90</span>
+                            <span class="text-muted small">/mês</span>
+                        </div>
+                        <ul class="list-unstyled d-flex flex-column gap-2 mb-5 small">
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i><strong>Projetos ilimitados</strong></li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Todos os <strong>Templates Pro</strong> liberados</li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Personalização completa</li>
+                            <li><i class="bi bi-check-circle-fill text-info me-2"></i>Destaque na comunidade</li>
+                        </ul>
+                        <a href="telas/cadastro.php?plano=3" class="btn btn-dark rounded-pill w-100 py-2 fw-semibold mt-auto">
+                            Criar Conta Avançada
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- =================================================================
          FOOTER
     ================================================================== -->
     <footer class="footer-section border-top mt-5 pt-4 pb-4">

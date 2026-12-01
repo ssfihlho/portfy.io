@@ -48,7 +48,7 @@ unset($_SESSION['flash_sucesso'], $_SESSION['flash_erro']);
     <div class="d-flex min-vh-100">
         <!-- Sidebar -->
         <aside class="dashboard-sidebar bg-white border-end p-3 d-flex flex-column" style="width: 260px;">
-            <a href="../index.php" class="text-decoration-none fw-bold fs-4 text-dark mb-4 px-2">
+            <a href="dashboard.php" class="text-decoration-none fw-bold fs-4 text-dark mb-4 px-2">
                 portFY<span class="text-info">.io</span>
             </a>
 
