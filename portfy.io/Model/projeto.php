@@ -1,4 +1,5 @@
 <?php
+
 namespace gerador_portfolio\Projeto\Model;
 
 class Projeto

@@ -1,180 +1,117 @@
+<?php
+session_start();
+
+require_once dirname(__DIR__) . '/Model/Plano.php';
+require_once dirname(__DIR__) . '/DAO/Conexao.php';
+require_once dirname(__DIR__) . '/DAO/Consultar.php';
+require_once dirname(__DIR__) . '/DAO/Atualizar.php';
+
+use gerador_portfolio\Projeto\DAO\Consultar;
+use gerador_portfolio\Projeto\DAO\Atualizar;
+
+if (!isset($_SESSION['usuario_id'])) {
+    header("Location: cadastro.php");
+    exit;
+}
+
+$daoConsultar = new Consultar();
+$planos = $daoConsultar->listarTodosPlanos();
+$mensagemErro = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $planoId   = (int) ($_POST['plano_id'] ?? 1);
+    $usuarioId = (int) $_SESSION['usuario_id'];
+
+    if ($planoId === 1) {
+        // Plano Gratuito: ativa imediatamente e vai para o Dashboard
+        $daoAtualizar = new Atualizar();
+        if ($daoAtualizar->atualizarPlano($usuarioId, 1)) {
+            $_SESSION['plano_id'] = 1;
+            header("Location: dashboard.php");
+            exit;
+        } else {
+            $mensagemErro = "Não foi possível ativar o plano gratuito.";
+        }
+    } elseif (in_array($planoId, [2, 3], true)) {
+        // Planos Pagos: redireciona para o Checkout ilustrativo
+        header("Location: checkout.php?plano_id=" . $planoId);
+        exit;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Escolha seu Plano — portFY.io</title>
-    
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
-    
-    <!-- Bootstrap 5 & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    
-    <!-- Seu CSS Principal -->
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
 </head>
-<body class="auth-body">
+<body class="bg-light">
 
-    <!-- Navbar Simples -->
-    <nav class="navbar py-3">
+    <nav class="navbar py-3 bg-white border-bottom">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="../index.php">
-                <div class="brand-logo-box">
-                    <span class="fw-bold text-white">P</span>
-                </div>
-                <span class="brand-text">portFY.io</span>
-            </a>
-            <a href="dashboard.html" class="small text-muted text-decoration-none">
-                Ir para o Painel <i class="bi bi-arrow-right ms-1"></i>
-            </a>
+            <a class="navbar-brand fw-bold text-dark" href="../index.php">portFY<span class="text-info">.io</span></a>
+            <span class="small text-muted">Olá, <strong><?= htmlspecialchars($_SESSION['usuario_nome'] ?? 'Usuário') ?></strong></span>
         </div>
     </nav>
 
     <div class="container py-5">
-        <!-- Cabeçalho -->
-        <div class="text-center max-w-600 mx-auto mb-5">
-            <span class="badge rounded-pill px-3 py-2 mb-2" style="background-color: rgba(0, 184, 200, 0.15); color: var(--dark-teal);">
-                Passo 2 de 2
-            </span>
-            <h1 class="h2 fw-bold mb-2" style="font-family: 'Plus Jakarta Sans', sans-serif;">
-                Escolha o plano ideal para você
-            </h1>
-            <p class="text-muted">
-                Comece gratuitamente ou desbloqueie projetos extras e templates exclusivos para destacar seu trabalho.
-            </p>
+        <div class="text-center mx-auto mb-5" style="max-width: 600px;">
+            <span class="badge rounded-pill bg-info-subtle text-dark px-3 py-2 mb-2">Assinatura</span>
+            <h1 class="h2 fw-bold mb-2">Escolha o plano ideal para você</h1>
+            <p class="text-muted small">O Plano Gratuito libera o acesso imediato. Os planos pagos passam pela demonstração de checkout.</p>
         </div>
 
-        <!-- Cards de Planos -->
+        <?php if (!empty($mensagemErro)): ?>
+            <div class="alert alert-danger text-center small"><?= htmlspecialchars($mensagemErro) ?></div>
+        <?php endif; ?>
+
         <div class="row g-4 justify-content-center align-items-stretch">
-            
-            <!-- PLANO 1: GRATUITO -->
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 plan-card">
-                    <div class="card-body d-flex flex-column">
-                        <h3 class="h5 fw-bold mb-1">Plano Gratuito</h3>
-                        <p class="text-muted small mb-4">Ideal para dar os primeiros passos online</p>
-                        
-                        <div class="mb-4">
-                            <span class="display-6 fw-bold">R$ 0</span>
-                            <span class="text-muted small">/mês</span>
+            <?php foreach ($planos as $plano): ?>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 rounded-4 p-4 border-0 shadow-sm <?= $plano->getId() === 2 ? 'border border-2 border-info' : '' ?>">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h3 class="h5 fw-bold mb-0"><?= htmlspecialchars($plano->getNome()) ?></h3>
+                                <?php if ($plano->getId() === 2): ?>
+                                    <span class="badge bg-info text-white rounded-pill">Popular</span>
+                                <?php endif; ?>
+                            </div>
+                            <p class="text-muted small mb-4"><?= htmlspecialchars($plano->getDescricao() ?? '') ?></p>
+
+                            <div class="mb-4">
+                                <span class="display-6 fw-bold">R$ <?= number_format($plano->getPreco(), 2, ',', '.') ?></span>
+                                <span class="text-muted small">/mês</span>
+                            </div>
+
+                            <ul class="list-unstyled d-flex flex-column gap-2 mb-5 small">
+                                <li>
+                                    <i class="bi bi-check-circle-fill text-info me-2"></i>
+                                    <?= $plano->getLimiteProjetos() >= 999 ? '<strong>Projetos ilimitados</strong>' : 'Até <strong>' . $plano->getLimiteProjetos() . ' projetos</strong> publicados' ?>
+                                </li>
+                                <li>
+                                    <?php if ($plano->isAcessoTemplatesPro()): ?>
+                                        <i class="bi bi-check-circle-fill text-info me-2"></i> <strong>Templates Pro</strong> liberados
+                                    <?php else: ?>
+                                        <i class="bi bi-x-circle text-muted me-2"></i> <span class="text-muted">Apenas templates básicos</span>
+                                    <?php endif; ?>
+                                </li>
+                            </ul>
+
+                            <form action="planos.php" method="POST" class="mt-auto">
+                                <input type="hidden" name="plano_id" value="<?= $plano->getId() ?>">
+                                <button type="submit" class="btn <?= $plano->getId() === 1 ? 'btn-outline-dark' : 'btn-info text-white' ?> rounded-pill w-100 py-2 fw-semibold">
+                                    <?= $plano->getId() === 1 ? 'Começar Grátis' : 'Assinar ' . htmlspecialchars($plano->getNome()) ?>
+                                </button>
+                            </form>
                         </div>
-
-                        <ul class="list-unstyled d-flex flex-column gap-3 mb-5 small">
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span>Até <strong>3 projetos</strong> publicados</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span>Templates básicos inclusos</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span>Link público compartilhável</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2 text-muted">
-                                <i class="bi bi-x-circle fs-5"></i>
-                                <span>Templates Pro exclusivos</span>
-                            </li>
-                        </ul>
-
-                        <!-- Fluxograma: Gratuito vai direto para Página Inicial do Usuário -->
-                        <a href="dashboard.php" class="btn btn-outline-dark rounded-pill w-100 py-2 fw-semibold mt-auto">
-                            Começar Grátis
-                        </a>
                     </div>
                 </div>
-            </div>
-
-            <!-- PLANO 2: PRO (DESTAQUE) -->
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100 border-2 shadow rounded-4 p-4 plan-card plan-featured position-relative">
-                    <span class="badge rounded-pill position-absolute top-0 start-50 translate-middle px-3 py-2 fw-semibold" style="background-color: var(--cyan-primary); color: #fff;">
-                        Mais Escolhido
-                    </span>
-
-                    <div class="card-body d-flex flex-column">
-                        <h3 class="h5 fw-bold mb-1">Plano Pro</h3>
-                        <p class="text-muted small mb-4">Para freelancers e profissionais em crescimento</p>
-                        
-                        <div class="mb-4">
-                            <span class="display-6 fw-bold">R$ 29,90</span>
-                            <span class="text-muted small">/mês</span>
-                        </div>
-
-                        <ul class="list-unstyled d-flex flex-column gap-3 mb-5 small">
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span>Até <strong>15 projetos</strong> publicados</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span>Acesso aos <strong>Templates Pro</strong></span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span>Personalização de cores</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span>Suporte prioritário</span>
-                            </li>
-                        </ul>
-
-                        <!-- Fluxograma: Pro vai para Check out de Pagamento -->
-                        <a href="checkout.php?plano=pro" class="btn btn-cyan rounded-pill w-100 py-2 fw-semibold shadow-sm mt-auto">
-                            Assinar Plano Pro
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PLANO 3: AVANÇADO -->
-            <div class="col-md-6 col-lg-4">
-                <div class="card h-100 border-0 shadow-sm rounded-4 p-4 plan-card">
-                    <div class="card-body d-flex flex-column">
-                        <h3 class="h5 fw-bold mb-1">Plano Avançado</h3>
-                        <p class="text-muted small mb-4">Sem limites para agências e criadores intensivos</p>
-                        
-                        <div class="mb-4">
-                            <span class="display-6 fw-bold">R$ 59,90</span>
-                            <span class="text-muted small">/mês</span>
-                        </div>
-
-                        <ul class="list-unstyled d-flex flex-column gap-3 mb-5 small">
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span><strong>Projetos ilimitados</strong></span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span>Todos os <strong>Templates Pro</strong> liberados</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span>Personalização completa</span>
-                            </li>
-                            <li class="d-flex align-items-center gap-2">
-                                <i class="bi bi-check-circle-fill text-cyan-icon fs-5"></i>
-                                <span>Destaque na comunidade portFY</span>
-                            </li>
-                        </ul>
-
-                        <!-- Fluxograma: Avançado vai para Check out de Pagamento -->
-                        <a href="checkout.php?plano=avancado" class="btn btn-dark-teal rounded-pill w-100 py-2 fw-semibold mt-auto">
-                            Assinar Plano Avançado
-                        </a>
-                    </div>
-                </div>
-            </div>
-
+            <?php endforeach; ?>
         </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

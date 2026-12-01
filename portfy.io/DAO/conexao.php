@@ -1,34 +1,28 @@
 <?php
 
-    namespace gerador_portfolio\Projeto\DAO;
-    use PDO;
-    use PDOException;
+namespace gerador_portfolio\Projeto\DAO;
 
-    class Conexao{
-        public static function conectar(): PDO{
-            try{
-                $dsn = "mysql:host=localhost;dbname=gerador_portfolio;charset=utf8mb4";
-                $conn = new PDO($dsn, 'root', '',   
-                                                    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                                                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+use mysqli;
+use mysqli_sql_exception;
 
-                if($conn){
-                    //Echo "Conectado!";
-                    return $conn;
-                }else{
-                    echo "Conexão Falhou!";
-                }
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-            }
-            catch(PDOException $erro){
-                die("Erro na conexão: " . $erro->getMessage());
-            }
-        }//Fim do metodo conexao
+class Conexao
+{
+    public static function conectar(): mysqli
+    {
+        try {
+            $host = 'localhost';
+            $user = 'root';
+            $pass = '';
+            $db   = 'gerador_portfolio';
 
+            $conn = new mysqli($host, $user, $pass, $db);
+            $conn->set_charset('utf8mb4');
 
-
-    }//Fim da classe
-
-
-
-?>
+            return $conn;
+            }catch (mysqli_sql_exception $erro) {
+            die("Erro na conexão com o banco de dados: " . $erro->getMessage());
+        }
+    }
+}

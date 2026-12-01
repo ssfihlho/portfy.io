@@ -1,4 +1,5 @@
 <?php
+
 namespace gerador_portfolio\Projeto\Model;
 
 class Pagamento
@@ -6,6 +7,7 @@ class Pagamento
     private ?int $id;
     private int $usuarioId;
     private int $planoId;
+    private string $metodo;
     private float $valor;
     private string $status;
     private ?string $dataPagamento;
@@ -13,6 +15,7 @@ class Pagamento
     public function __construct(
         int $usuarioId = 0,
         int $planoId = 0,
+        string $metodo = 'cartao',
         float $valor = 0.00,
         string $status = 'aprovado',
         ?string $dataPagamento = null,
@@ -21,6 +24,7 @@ class Pagamento
         $this->id = $id;
         $this->usuarioId = $usuarioId;
         $this->planoId = $planoId;
+        $this->metodo = $metodo;
         $this->valor = $valor;
         $this->status = $status;
         $this->dataPagamento = $dataPagamento;
@@ -34,6 +38,9 @@ class Pagamento
 
     public function getPlanoId(): int { return $this->planoId; }
     public function setPlanoId(int $planoId): void { $this->planoId = $planoId; }
+
+    public function getMetodo(): string { return $this->metodo; }
+    public function setMetodo(string $metodo): void { $this->metodo = $metodo; }
 
     public function getValor(): float { return $this->valor; }
     public function setValor(float $valor): void { $this->valor = $valor; }
