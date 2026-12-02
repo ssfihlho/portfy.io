@@ -45,7 +45,7 @@
                             <a class="nav-link text-dark fw-medium" href="#templates">Templates</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark fw-medium" href="telas/planos.php">Preços</a>
+                            <a class="nav-link text-dark fw-medium" href="#precos">Preços</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark fw-medium" href="telas/login.php">Log In</a>

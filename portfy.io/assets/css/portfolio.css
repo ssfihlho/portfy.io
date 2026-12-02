@@ -1,71 +1,70 @@
 /* =================================================================
-   CSS EXCLUSIVO DO PORTFOLIO.PHP
+   BASE GERAL & NAVBAR DE NAVEGAÇÃO SUAVE
 ================================================================== */
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px; /* Compensa a altura da navbar fixa ao clicar nos links */
+}
+
 .portfolio-page {
     font-family: 'Inter', sans-serif;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+.portfolio-navbar {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+    transition: background-color 0.3s ease;
+}
+
 .portfolio-brand {
     font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.5rem;
-    color: inherit;
+    font-size: 1.4rem;
+    color: inherit !important;
     letter-spacing: -0.5px;
 }
 
-.accent-dot {
-    color: var(--cor-destaque, #00b8c8);
+.accent-dot,
+.accent-link {
+    color: var(--cor-destaque, #00b8c8) !important;
 }
 
-.portfolio-nav a {
+.portfolio-nav .nav-link {
     color: inherit;
-    text-decoration: none;
     font-weight: 500;
-    opacity: 0.75;
+    font-size: 0.92rem;
+    opacity: 0.78;
+    position: relative;
     transition: opacity 0.2s ease, color 0.2s ease;
 }
 
-.portfolio-nav a:hover {
+.portfolio-nav .nav-link:hover,
+.portfolio-nav .nav-link.active {
     opacity: 1;
-    color: var(--cor-destaque, #00b8c8);
+    color: var(--cor-destaque, #00b8c8) !important;
 }
 
-/* Foto de Perfil */
-.portfolio-avatar-box {
-    width: 240px;
-    height: 260px;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+/* Botões e Selos */
+.badge-accent {
+    background-color: var(--cor-destaque, #00b8c8);
+    color: #ffffff;
+    font-weight: 500;
+    padding: 0.45em 0.9em;
 }
 
-.portfolio-avatar-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+.btn-portfolio-accent {
+    background-color: var(--cor-destaque, #00b8c8);
+    border: 1.5px solid var(--cor-destaque, #00b8c8);
+    color: #ffffff !important;
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* Textos do Cabeçalho */
-.portfolio-name {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: clamp(2.2rem, 4vw, 3.2rem);
-    font-weight: 700;
-    line-height: 1.1;
+.btn-portfolio-accent:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
 }
 
-.portfolio-role {
-    font-size: 1.15rem;
-    color: var(--cor-destaque, #00b8c8);
-}
-
-.portfolio-bio {
-    font-size: 0.98rem;
-    line-height: 1.65;
-    max-width: 520px;
-    opacity: 0.85;
-}
-
-/* Botões do Portfólio */
 .btn-portfolio-outline {
     border: 1.5px solid currentColor;
     color: inherit;
@@ -79,62 +78,71 @@
     color: #ffffff;
 }
 
-.btn-portfolio-accent {
-    background-color: var(--cor-destaque, #00b8c8);
-    border: 1.5px solid var(--cor-destaque, #00b8c8);
-    color: #ffffff;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.btn-portfolio-accent:hover {
-    opacity: 0.9;
-    color: #ffffff;
-    transform: translateY(-2px);
-}
-
-.badge-accent {
-    background-color: var(--cor-destaque, #00b8c8);
-    color: #ffffff;
-    font-weight: 500;
-    padding: 0.45em 0.85em;
-}
-
-.accent-link {
-    color: var(--cor-destaque, #00b8c8);
-}
-
-/* Cards de Projetos */
-.portfolio-work-card {
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.portfolio-work-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.08);
-}
-
-.work-img-lg {
-    height: 100%;
-    min-height: 310px;
+/* Avatar e Textos */
+.portfolio-avatar-box {
+    width: 230px;
+    height: 250px;
+    border-radius: 20px;
     overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
 }
 
-.work-img-md {
-    height: 220px;
-    overflow: hidden;
-}
-
-.work-img-lg img,
-.work-img-md img {
+.portfolio-avatar-box img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-/* TEMA 1: CLÁSSICO MINIMALISTA */
+.portfolio-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.12;
+}
+
+.portfolio-bio {
+    font-size: 0.98rem;
+    line-height: 1.65;
+    max-width: 580px;
+    opacity: 0.85;
+}
+
+/* Cards de Projeto Padrão */
+.portfolio-work-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.portfolio-work-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.08);
+}
+
+.project-media-wrapper {
+    height: 210px;
+    overflow: hidden;
+}
+
+.project-media-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.portfolio-work-card:hover .project-media-wrapper img {
+    transform: scale(1.04);
+}
+
+/* =================================================================
+   LAYOUT 1: CLÁSSICO MINIMALISTA (tema-minimal)
+================================================================== */
 body.tema-minimal {
     background-color: #ffffff;
     color: #1e293b;
+}
+
+body.tema-minimal .portfolio-navbar {
+    background-color: rgba(255, 255, 255, 0.88);
 }
 
 body.tema-minimal .portfolio-work-card {
@@ -142,10 +150,16 @@ body.tema-minimal .portfolio-work-card {
     border-color: #e2e8f0 !important;
 }
 
-/* TEMA 2: DARK DEVELOPER */
+/* =================================================================
+   LAYOUT 2: DARK DEVELOPER PRO (tema-dark)
+================================================================== */
 body.tema-dark {
     background-color: #0b0f19;
     color: #f1f5f9;
+}
+
+body.tema-dark .portfolio-navbar {
+    background-color: rgba(11, 15, 25, 0.88);
 }
 
 body.tema-dark .portfolio-work-card {
@@ -153,25 +167,183 @@ body.tema-dark .portfolio-work-card {
     border-color: #1e293b !important;
 }
 
-body.tema-dark .border-top {
-    border-color: #1e293b !important;
-}
-
 body.tema-dark .bg-secondary-subtle {
     background-color: #1e293b !important;
 }
 
-/* TEMA 3: CRIATIVO EDITORIAL */
+/* =================================================================
+   LAYOUT 3: CRIATIVO EDITORIAL (tema-criativo)
+   - Tipografia serifada + 1º projeto em destaque horizontal (12 cols)
+================================================================== */
 body.tema-criativo {
     background-color: #f5f2eb;
     color: #1c1917;
 }
 
-body.tema-criativo .portfolio-name {
+body.tema-criativo .portfolio-navbar {
+    background-color: rgba(245, 242, 235, 0.9);
+}
+
+body.tema-criativo .portfolio-name,
+body.tema-criativo h2 {
     font-family: 'Playfair Display', serif;
 }
 
 body.tema-criativo .portfolio-work-card {
     background-color: #ffffff;
     border-color: #e7e5e4 !important;
+}
+
+@media (min-width: 992px) {
+    body.tema-criativo .project-col {
+        width: 50%;
+    }
+    body.tema-criativo .project-featured-col {
+        width: 100%;
+    }
+    body.tema-criativo .project-featured-col .portfolio-work-card {
+        flex-direction: row !important;
+    }
+    body.tema-criativo .project-featured-col .project-media-wrapper {
+        width: 58%;
+        height: auto;
+        min-height: 310px;
+    }
+    body.tema-criativo .project-featured-col .project-body-wrapper {
+        width: 42%;
+        justify-content: center;
+        padding: 2.5rem !important;
+    }
+}
+
+/* =================================================================
+   LAYOUT 4: SPLIT LATERAL FIXO (tema-split)
+   - Coluna esquerda fixa com perfil; coluna direita rolável
+================================================================== */
+body.tema-split {
+    background-color: #f8fafc;
+    color: #0f172a;
+}
+
+body.tema-split .portfolio-navbar {
+    background-color: rgba(255, 255, 255, 0.92);
+}
+
+body.tema-split .portfolio-work-card {
+    background-color: #ffffff;
+    border-color: #e2e8f0 !important;
+}
+
+@media (min-width: 992px) {
+    body.tema-split .portfolio-main-wrapper {
+        display: flex;
+        align-items: flex-start;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+    }
+    body.tema-split .portfolio-hero {
+        width: 360px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 76px;
+        padding-top: 2.5rem !important;
+    }
+    body.tema-split .portfolio-hero .container {
+        padding: 0;
+    }
+    body.tema-split .hero-row {
+        flex-direction: column;
+        text-align: center;
+    }
+    body.tema-split .hero-avatar-col,
+    body.tema-split .hero-info-col {
+        width: 100%;
+    }
+    body.tema-split .hero-actions {
+        justify-content: center;
+    }
+    body.tema-split .portfolio-avatar-box {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+    }
+    body.tema-split .portfolio-content-column {
+        flex-grow: 1;
+        padding-left: 2rem;
+    }
+    body.tema-split .project-col {
+        width: 50%;
+    }
+}
+
+/* =================================================================
+   LAYOUT 5: BENTO GRID MODERNO (tema-bento)
+   - Cantos ultra-arredondados (28px), fundo suave e blocos modulares
+================================================================== */
+body.tema-bento {
+    background-color: #eef2f6;
+    color: #111827;
+}
+
+body.tema-bento .portfolio-navbar {
+    background-color: rgba(238, 242, 246, 0.88);
+}
+
+body.tema-bento .portfolio-hero .container {
+    background-color: #ffffff;
+    border-radius: 28px;
+    padding: 2.5rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+body.tema-bento .portfolio-work-card {
+    background-color: #ffffff;
+    border: none !important;
+    border-radius: 28px !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+body.tema-bento .portfolio-avatar-box {
+    border-radius: 28px;
+}
+
+/* =================================================================
+   LAYOUT 6: EXECUTIVO / CURRÍCULO (tema-executivo)
+   - Faixa superior de destaque e projetos em lista horizontal detalhada
+================================================================== */
+body.tema-executivo {
+    background-color: #ffffff;
+    color: #1f2937;
+}
+
+body.tema-executivo .portfolio-navbar {
+    background-color: #111827;
+    color: #f9fafb;
+}
+
+body.tema-executivo .portfolio-hero {
+    background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+    color: #f9fafb;
+}
+
+body.tema-executivo .portfolio-work-card {
+    background-color: #ffffff;
+    border-color: #d1d5db !important;
+    border-left: 4px solid var(--cor-destaque, #00b8c8) !important;
+}
+
+@media (min-width: 768px) {
+    body.tema-executivo .project-col {
+        width: 100%;
+    }
+    body.tema-executivo .project-col .portfolio-work-card {
+        flex-direction: row !important;
+    }
+    body.tema-executivo .project-col .project-media-wrapper {
+        width: 280px;
+        height: auto;
+        min-height: 190px;
+        flex-shrink: 0;
+    }
 }

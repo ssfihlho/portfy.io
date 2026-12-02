@@ -8,6 +8,41 @@ use gerador_portfolio\Projeto\Model\Projeto;
 
 class Atualizar
 {
+
+
+    public function atualizarContaUsuario(
+    int $usuarioId,
+    string $nome,
+    string $email,
+    ?string $telefone,
+    ?string $endereco,
+    ?string $novaSenhaHash = null
+                                    ): bool {
+    try {
+        $conn = Conexao::conectar();
+
+        if ($novaSenhaHash !== null) {
+            $sql  = "UPDATE usuarios SET nome = ?, email = ?, telefone = ?, endereco = ?, senha = ? WHERE id = ?";
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("sssssi", $nome, $email, $telefone, $endereco, $novaSenhaHash, $usuarioId);
+        } else {
+            $sql  = "UPDATE usuarios SET nome = ?, email = ?, telefone = ?, endereco = ? WHERE id = ?";
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("ssssi", $nome, $email, $telefone, $endereco, $usuarioId);
+        }
+
+        $ok = $stmt->execute();
+        $stmt->close();
+        $conn->close();
+
+        return $ok;
+    } catch (\mysqli_sql_exception $erro) {
+        return false;
+    }
+}
+
+
+
     public function atualizarPlano(int $usuarioId, int $planoId): bool
     {
         try {
