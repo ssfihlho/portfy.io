@@ -3,11 +3,11 @@
 ================================================================== */
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 84px; /* Compensa a altura da navbar fixa ao clicar nos links */
+    scroll-padding-top: 84px;
 }
 
 .portfolio-page {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--fonte-custom, 'Inter', sans-serif);
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -19,14 +19,15 @@ html {
 }
 
 .portfolio-brand {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--fonte-custom, 'Plus Jakarta Sans', sans-serif);
     font-size: 1.4rem;
     color: inherit !important;
     letter-spacing: -0.5px;
 }
 
 .accent-dot,
-.accent-link {
+.accent-link,
+.accent-color {
     color: var(--cor-destaque, #00b8c8) !important;
 }
 
@@ -47,20 +48,22 @@ html {
 
 /* Botões e Selos */
 .badge-accent {
-    background-color: var(--cor-destaque, #00b8c8);
-    color: #ffffff;
+    background-color: var(--cor-destaque, #00b8c8) !important;
+    color: #ffffff !important;
     font-weight: 500;
     padding: 0.45em 0.9em;
 }
 
-.btn-portfolio-accent {
-    background-color: var(--cor-destaque, #00b8c8);
-    border: 1.5px solid var(--cor-destaque, #00b8c8);
+.btn-portfolio-accent,
+.btn-accent {
+    background-color: var(--cor-destaque, #00b8c8) !important;
+    border: 1.5px solid var(--cor-destaque, #00b8c8) !important;
     color: #ffffff !important;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.btn-portfolio-accent:hover {
+.btn-portfolio-accent:hover,
+.btn-accent:hover {
     opacity: 0.9;
     transform: translateY(-2px);
 }
@@ -94,7 +97,7 @@ html {
 }
 
 .portfolio-name {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: var(--fonte-custom, 'Plus Jakarta Sans', sans-serif);
     font-size: clamp(2rem, 4vw, 3rem);
     font-weight: 700;
     line-height: 1.12;
@@ -107,7 +110,7 @@ html {
     opacity: 0.85;
 }
 
-/* Cards de Projeto Padrão */
+/* Cards de Projeto e Seções */
 .portfolio-work-card {
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -136,214 +139,281 @@ html {
 /* =================================================================
    LAYOUT 1: CLÁSSICO MINIMALISTA (tema-minimal)
 ================================================================== */
-body.tema-minimal {
-    background-color: #ffffff;
-    color: #1e293b;
+body.tema-minimal,
+#preview-canvas.tema-minimal {
+    background-color: var(--cor-fundo-custom, #ffffff);
+    color: var(--cor-texto-custom, #1e293b);
 }
 
-body.tema-minimal .portfolio-navbar {
+body.tema-minimal .portfolio-navbar,
+#preview-canvas.tema-minimal .portfolio-navbar {
     background-color: rgba(255, 255, 255, 0.88);
 }
 
-body.tema-minimal .portfolio-work-card {
-    background-color: #f8fafc;
-    border-color: #e2e8f0 !important;
+body.tema-minimal .portfolio-work-card,
+#preview-canvas.tema-minimal .portfolio-work-card {
+    background-color: rgba(148, 163, 184, 0.08);
+    border-color: rgba(148, 163, 184, 0.25) !important;
 }
 
 /* =================================================================
    LAYOUT 2: DARK DEVELOPER PRO (tema-dark)
 ================================================================== */
-body.tema-dark {
-    background-color: #0b0f19;
-    color: #f1f5f9;
+body.tema-dark,
+#preview-canvas.tema-dark {
+    background-color: var(--cor-fundo-custom, #0b0f19);
+    color: var(--cor-texto-custom, #f1f5f9);
 }
 
-body.tema-dark .portfolio-navbar {
+body.tema-dark .portfolio-navbar,
+#preview-canvas.tema-dark .portfolio-navbar {
     background-color: rgba(11, 15, 25, 0.88);
 }
 
-body.tema-dark .portfolio-work-card {
-    background-color: #131a2a;
-    border-color: #1e293b !important;
+body.tema-dark .portfolio-work-card,
+#preview-canvas.tema-dark .portfolio-work-card {
+    background-color: rgba(30, 41, 59, 0.55);
+    border-color: rgba(148, 163, 184, 0.2) !important;
+    border-top: 3px solid var(--cor-destaque, #00b8c8) !important;
 }
 
-body.tema-dark .bg-secondary-subtle {
+body.tema-dark .bg-secondary-subtle,
+#preview-canvas.tema-dark .bg-secondary-subtle {
     background-color: #1e293b !important;
 }
 
 /* =================================================================
    LAYOUT 3: CRIATIVO EDITORIAL (tema-criativo)
-   - Tipografia serifada + 1º projeto em destaque horizontal (12 cols)
 ================================================================== */
-body.tema-criativo {
-    background-color: #f5f2eb;
-    color: #1c1917;
+body.tema-criativo,
+#preview-canvas.tema-criativo {
+    background-color: var(--cor-fundo-custom, #f5f2eb);
+    color: var(--cor-texto-custom, #1c1917);
 }
 
-body.tema-criativo .portfolio-navbar {
+body.tema-criativo .portfolio-navbar,
+#preview-canvas.tema-criativo .portfolio-navbar {
     background-color: rgba(245, 242, 235, 0.9);
 }
 
 body.tema-criativo .portfolio-name,
-body.tema-criativo h2 {
-    font-family: 'Playfair Display', serif;
+body.tema-criativo h2,
+#preview-canvas.tema-criativo .portfolio-name,
+#preview-canvas.tema-criativo h2 {
+    font-family: 'Playfair Display', Georgia, serif !important;
 }
 
-body.tema-criativo .portfolio-work-card {
-    background-color: #ffffff;
-    border-color: #e7e5e4 !important;
+body.tema-criativo .portfolio-work-card,
+#preview-canvas.tema-criativo .portfolio-work-card {
+    background-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(120, 113, 108, 0.25) !important;
+    box-shadow: 5px 5px 0 var(--cor-destaque, #00b8c8);
 }
 
 @media (min-width: 992px) {
-    body.tema-criativo .project-col {
+    body.tema-criativo .project-col,
+    #preview-canvas.tema-criativo .project-col {
         width: 50%;
     }
-    body.tema-criativo .project-featured-col {
+    body.tema-criativo .project-featured-col,
+    #preview-canvas.tema-criativo .project-featured-col {
         width: 100%;
     }
-    body.tema-criativo .project-featured-col .portfolio-work-card {
+    body.tema-criativo .project-featured-col .portfolio-work-card,
+    #preview-canvas.tema-criativo .project-featured-col .portfolio-work-card {
         flex-direction: row !important;
     }
-    body.tema-criativo .project-featured-col .project-media-wrapper {
+    body.tema-criativo .project-featured-col .project-media-wrapper,
+    #preview-canvas.tema-criativo .project-featured-col .project-media-wrapper {
         width: 58%;
         height: auto;
-        min-height: 310px;
+        min-height: 280px;
     }
-    body.tema-criativo .project-featured-col .project-body-wrapper {
+    body.tema-criativo .project-featured-col .project-body-wrapper,
+    #preview-canvas.tema-criativo .project-featured-col .project-body-wrapper {
         width: 42%;
         justify-content: center;
-        padding: 2.5rem !important;
+        padding: 2rem !important;
     }
 }
 
 /* =================================================================
-   LAYOUT 4: SPLIT LATERAL FIXO (tema-split)
-   - Coluna esquerda fixa com perfil; coluna direita rolável
+   LAYOUT 4: SPLIT LATERAL FIXO (tema-split / tema-sidebar)
 ================================================================== */
-body.tema-split {
-    background-color: #f8fafc;
-    color: #0f172a;
+body.tema-split,
+body.tema-sidebar,
+#preview-canvas.tema-split,
+#preview-canvas.tema-sidebar {
+    background-color: var(--cor-fundo-custom, #f8fafc);
+    color: var(--cor-texto-custom, #0f172a);
 }
 
-body.tema-split .portfolio-navbar {
+body.tema-split .portfolio-navbar,
+body.tema-sidebar .portfolio-navbar,
+#preview-canvas.tema-split .portfolio-navbar,
+#preview-canvas.tema-sidebar .portfolio-navbar {
     background-color: rgba(255, 255, 255, 0.92);
 }
 
-body.tema-split .portfolio-work-card {
-    background-color: #ffffff;
-    border-color: #e2e8f0 !important;
+body.tema-split .portfolio-work-card,
+body.tema-sidebar .portfolio-work-card,
+#preview-canvas.tema-split .portfolio-work-card,
+#preview-canvas.tema-sidebar .portfolio-work-card {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-color: rgba(148, 163, 184, 0.25) !important;
 }
 
 @media (min-width: 992px) {
-    body.tema-split .portfolio-main-wrapper {
+    body.tema-split .portfolio-main-wrapper,
+    body.tema-sidebar .portfolio-main-wrapper,
+    #preview-canvas.tema-split .portfolio-main-wrapper,
+    #preview-canvas.tema-sidebar .portfolio-main-wrapper {
         display: flex;
         align-items: flex-start;
         max-width: 1280px;
         margin: 0 auto;
-        padding: 0 1.5rem;
+        padding: 0 1rem;
     }
-    body.tema-split .portfolio-hero {
-        width: 360px;
+    body.tema-split .portfolio-hero,
+    body.tema-sidebar .portfolio-hero,
+    #preview-canvas.tema-split .portfolio-hero,
+    #preview-canvas.tema-sidebar .portfolio-hero {
+        width: 310px;
         flex-shrink: 0;
         position: sticky;
         top: 76px;
-        padding-top: 2.5rem !important;
+        padding-top: 1.5rem !important;
     }
-    body.tema-split .portfolio-hero .container {
+    body.tema-split .portfolio-hero .container,
+    body.tema-sidebar .portfolio-hero .container,
+    #preview-canvas.tema-split .portfolio-hero .container,
+    #preview-canvas.tema-sidebar .portfolio-hero .container {
         padding: 0;
     }
-    body.tema-split .hero-row {
+    body.tema-split .hero-row,
+    body.tema-sidebar .hero-row,
+    #preview-canvas.tema-split .hero-row,
+    #preview-canvas.tema-sidebar .hero-row {
         flex-direction: column;
         text-align: center;
     }
     body.tema-split .hero-avatar-col,
-    body.tema-split .hero-info-col {
+    body.tema-split .hero-info-col,
+    body.tema-sidebar .hero-avatar-col,
+    body.tema-sidebar .hero-info-col,
+    #preview-canvas.tema-split .hero-avatar-col,
+    #preview-canvas.tema-split .hero-info-col,
+    #preview-canvas.tema-sidebar .hero-avatar-col,
+    #preview-canvas.tema-sidebar .hero-info-col {
         width: 100%;
     }
-    body.tema-split .hero-actions {
+    body.tema-split .hero-actions,
+    body.tema-sidebar .hero-actions,
+    #preview-canvas.tema-split .hero-actions,
+    #preview-canvas.tema-sidebar .hero-actions {
         justify-content: center;
     }
-    body.tema-split .portfolio-avatar-box {
-        width: 180px;
-        height: 180px;
+    body.tema-split .portfolio-avatar-box,
+    body.tema-sidebar .portfolio-avatar-box,
+    #preview-canvas.tema-split .portfolio-avatar-box,
+    #preview-canvas.tema-sidebar .portfolio-avatar-box {
+        width: 150px;
+        height: 150px;
         border-radius: 50%;
     }
-    body.tema-split .portfolio-content-column {
+    body.tema-split .portfolio-content-column,
+    body.tema-sidebar .portfolio-content-column,
+    #preview-canvas.tema-split .portfolio-content-column,
+    #preview-canvas.tema-sidebar .portfolio-content-column {
         flex-grow: 1;
-        padding-left: 2rem;
+        padding-left: 1.5rem;
     }
-    body.tema-split .project-col {
+    body.tema-split .project-col,
+    body.tema-sidebar .project-col,
+    #preview-canvas.tema-split .project-col,
+    #preview-canvas.tema-sidebar .project-col {
         width: 50%;
     }
 }
 
 /* =================================================================
    LAYOUT 5: BENTO GRID MODERNO (tema-bento)
-   - Cantos ultra-arredondados (28px), fundo suave e blocos modulares
 ================================================================== */
-body.tema-bento {
-    background-color: #eef2f6;
-    color: #111827;
+body.tema-bento,
+#preview-canvas.tema-bento {
+    background-color: var(--cor-fundo-custom, #eef2f6);
+    color: var(--cor-texto-custom, #111827);
 }
 
-body.tema-bento .portfolio-navbar {
+body.tema-bento .portfolio-navbar,
+#preview-canvas.tema-bento .portfolio-navbar {
     background-color: rgba(238, 242, 246, 0.88);
 }
 
-body.tema-bento .portfolio-hero .container {
-    background-color: #ffffff;
+body.tema-bento .portfolio-hero .container,
+#preview-canvas.tema-bento .portfolio-hero .container {
+    background-color: rgba(255, 255, 255, 0.9);
     border-radius: 28px;
-    padding: 2.5rem;
+    padding: 2rem;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
-body.tema-bento .portfolio-work-card {
-    background-color: #ffffff;
+body.tema-bento .portfolio-work-card,
+#preview-canvas.tema-bento .portfolio-work-card {
+    background-color: rgba(255, 255, 255, 0.9);
     border: none !important;
     border-radius: 28px !important;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
 }
 
-body.tema-bento .portfolio-avatar-box {
+body.tema-bento .portfolio-avatar-box,
+#preview-canvas.tema-bento .portfolio-avatar-box {
     border-radius: 28px;
 }
 
 /* =================================================================
    LAYOUT 6: EXECUTIVO / CURRÍCULO (tema-executivo)
-   - Faixa superior de destaque e projetos em lista horizontal detalhada
 ================================================================== */
-body.tema-executivo {
-    background-color: #ffffff;
-    color: #1f2937;
+body.tema-executivo,
+#preview-canvas.tema-executivo {
+    background-color: var(--cor-fundo-custom, #ffffff);
+    color: var(--cor-texto-custom, #1f2937);
 }
 
-body.tema-executivo .portfolio-navbar {
+body.tema-executivo .portfolio-navbar,
+#preview-canvas.tema-executivo .portfolio-navbar {
     background-color: #111827;
     color: #f9fafb;
 }
 
-body.tema-executivo .portfolio-hero {
+body.tema-executivo .portfolio-hero,
+#preview-canvas.tema-executivo .portfolio-hero {
     background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
     color: #f9fafb;
+    border-radius: 16px;
 }
 
-body.tema-executivo .portfolio-work-card {
-    background-color: #ffffff;
-    border-color: #d1d5db !important;
+body.tema-executivo .portfolio-work-card,
+#preview-canvas.tema-executivo .portfolio-work-card {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-color: rgba(148, 163, 184, 0.3) !important;
     border-left: 4px solid var(--cor-destaque, #00b8c8) !important;
 }
 
 @media (min-width: 768px) {
-    body.tema-executivo .project-col {
+    body.tema-executivo .project-col,
+    #preview-canvas.tema-executivo .project-col {
         width: 100%;
     }
-    body.tema-executivo .project-col .portfolio-work-card {
+    body.tema-executivo .project-col .portfolio-work-card,
+    #preview-canvas.tema-executivo .project-col .portfolio-work-card {
         flex-direction: row !important;
     }
-    body.tema-executivo .project-col .project-media-wrapper {
-        width: 280px;
+    body.tema-executivo .project-col .project-media-wrapper,
+    #preview-canvas.tema-executivo .project-col .project-media-wrapper {
+        width: 260px;
         height: auto;
-        min-height: 190px;
+        min-height: 180px;
         flex-shrink: 0;
     }
 }

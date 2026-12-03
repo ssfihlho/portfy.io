@@ -1,5 +1,7 @@
 DROP DATABASE IF EXISTS gerador_portfolio;
 
+
+
 CREATE DATABASE gerador_portfolio
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
@@ -185,3 +187,64 @@ ON DUPLICATE KEY UPDATE
     nome = VALUES(nome),
     arquivo_css = VALUES(arquivo_css),
     plano_minimo_id = VALUES(plano_minimo_id);
+    
+    
+    
+    
+    USE gerador_portfolio;
+
+-- 1. Garante colunas visuais e de personalização na tabela usuarios
+ALTER TABLE usuarios
+    ADD COLUMN IF NOT EXISTS logo_url VARCHAR(255) NULL AFTER foto_perfil,
+    ADD COLUMN IF NOT EXISTS exibir_logo TINYINT(1) NOT NULL DEFAULT 0 AFTER logo_url,
+    ADD COLUMN IF NOT EXISTS fonte_familia VARCHAR(80) NOT NULL DEFAULT 'Inter' AFTER cor_personalizada,
+    ADD COLUMN IF NOT EXISTS cor_secundaria VARCHAR(7) NOT NULL DEFAULT '#0f172a' AFTER fonte_familia,
+    ADD COLUMN IF NOT EXISTS cor_fundo VARCHAR(7) NOT NULL DEFAULT '#ffffff' AFTER cor_secundaria,
+    ADD COLUMN IF NOT EXISTS banner_img VARCHAR(255) NULL AFTER cor_fundo,
+    ADD COLUMN IF NOT EXISTS banner_titulo VARCHAR(140) NULL AFTER banner_img,
+    ADD COLUMN IF NOT EXISTS banner_subtitulo VARCHAR(255) NULL AFTER banner_titulo,
+    ADD COLUMN IF NOT EXISTS estilo_galeria VARCHAR(20) NOT NULL DEFAULT 'posts' AFTER banner_subtitulo;
+
+-- 2. Tabela de Trajetória (Profissional & Acadêmica)
+CREATE TABLE IF NOT EXISTS portfolio_trajetoria (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    categoria ENUM('profissional', 'academica') NOT NULL DEFAULT 'profissional',
+    titulo VARCHAR(140) NOT NULL,
+    instituicao VARCHAR(140) NULL,
+    periodo VARCHAR(80) NULL,
+    descricao TEXT NOT NULL,
+    imagem VARCHAR(255) NULL,
+    ordem INT NOT NULL DEFAULT 0,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_trajetoria_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+-- 3. Tabela de Galeria de Fotos
+CREATE TABLE IF NOT EXISTS portfolio_galeria (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    imagem VARCHAR(255) NOT NULL,
+    legenda VARCHAR(150) NULL,
+    ordem INT NOT NULL DEFAULT 0,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_galeria_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+-- 4. Tabela de Atuação & Especialidades (Editável pelo usuário)
+
+CREATE TABLE IF NOT EXISTS portfolio_especialidades (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    icone VARCHAR(60) NOT NULL DEFAULT 'bi-layers',
+    titulo VARCHAR(100) NOT NULL,
+    descricao TEXT NOT NULL,
+    ordem INT NOT NULL DEFAULT 0,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_especialidades_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+-- 5. Trava dos Layouts por Plano (Gratuito = 1 layout | Pro = 4 layouts | Cachorro Belga = todos)
+UPDATE templates SET plano_minimo_id = 1 WHERE id = 1;
+UPDATE templates SET plano_minimo_id = 2 WHERE id IN (2, 3, 4);
+UPDATE templates SET plano_minimo_id = 3 WHERE id IN (5, 6);

@@ -1,16 +1,16 @@
 <?php
-session_start();
-
 require_once dirname(__DIR__) . '/Model/Usuario.php';
 require_once dirname(__DIR__) . '/Model/Template.php';
 require_once dirname(__DIR__) . '/Model/Projeto.php';
 require_once dirname(__DIR__) . '/DAO/Conexao.php';
 require_once dirname(__DIR__) . '/DAO/Consultar.php';
 
+use gerador_portfolio\Projeto\DAO\Conexao;
 use gerador_portfolio\Projeto\DAO\Consultar;
 
-$usuarioId = (int) ($_GET['u'] ?? ($_SESSION['usuario_id'] ?? 0));
+$usuarioId = (int) ($_GET['u'] ?? $_GET['id'] ?? 0);
 if ($usuarioId <= 0) {
+    http_response_code(404);
     die("Portfólio não encontrado.");
 }
 
@@ -18,155 +18,190 @@ $daoConsultar = new Consultar();
 $usuario      = $daoConsultar->consultarUsuarioPorId($usuarioId);
 
 if (!$usuario || $usuario->getStatus() !== 'ativo') {
+    http_response_code(404);
     die("Este portfólio não está disponível no momento.");
 }
 
 $projetos  = $daoConsultar->listarProjetosPorUsuario($usuarioId);
 $templates = $daoConsultar->listarTodosTemplates();
 
-// Identifica a classe CSS do template escolhido (ou permite testar via ?tema=...)
-$mapaTemas = [
-    1 => 'tema-minimal',
-    2 => 'tema-dark',
-    3 => 'tema-criativo',
-    4 => 'tema-split',
-    5 => 'tema-bento',
-    6 => 'tema-executivo'
-];
-
-$classeTema = $mapaTemas[$usuario->getTemplateId()] ?? 'tema-minimal';
+// Identifica a classe CSS correspondente ao template escolhido
+$classeTema = 'tema-minimal';
 foreach ($templates as $tpl) {
-    if ($tpl->getId() === $usuario->getTemplateId() && $tpl->getArquivoCss()) {
-        $classeTema = pathinfo($tpl->getArquivoCss(), PATHINFO_FILENAME);
+    if ((int) $tpl->getId() === (int) $usuario->getTemplateId()) {
+        $classeTema = pathinfo($tpl->getArquivoCss(), PATHINFO_FILENAME) ?: 'tema-minimal';
         break;
     }
 }
 
-$ehDono = isset($_SESSION['usuario_id']) && (int) $_SESSION['usuario_id'] === $usuarioId;
-$corDestaque = htmlspecialchars($usuario->getCorPersonalizada() ?: '#00b8c8');
+$conn = Conexao::conectar();
+
+// 1. Identidade visual estendida (fonte, paleta, banner e estilo da galeria)
+$stmtVis = $conn->prepare("SELECT fonte_familia, cor_secundaria, cor_fundo, banner_titulo, banner_subtitulo, estilo_galeria FROM usuarios WHERE id = ? LIMIT 1");
+$stmtVis->bind_param("i", $usuarioId);
+$stmtVis->execute();
+$vis = $stmtVis->get_result()->fetch_assoc() ?: [];
+$stmtVis->close();
+
+// 2. Atuação & Especialidades cadastradas no Estúdio
+$especialidades = [];
+$stmtEsp = $conn->prepare("SELECT icone, titulo, descricao FROM portfolio_especialidades WHERE usuario_id = ? ORDER BY ordem ASC, id ASC");
+$stmtEsp->bind_param("i", $usuarioId);
+$stmtEsp->execute();
+$resEsp = $stmtEsp->get_result();
+while ($row = $resEsp->fetch_assoc()) {
+    $especialidades[] = $row;
+}
+$stmtEsp->close();
+
+// 3. Trajetória Profissional & Acadêmica
+$trajetorias = [];
+$stmtTraj = $conn->prepare("SELECT categoria, titulo, instituicao, periodo, descricao, imagem FROM portfolio_trajetoria WHERE usuario_id = ? ORDER BY ordem ASC, id DESC");
+$stmtTraj->bind_param("i", $usuarioId);
+$stmtTraj->execute();
+$resTraj = $stmtTraj->get_result();
+while ($row = $resTraj->fetch_assoc()) {
+    $trajetorias[] = $row;
+}
+$stmtTraj->close();
+
+// 4. Galeria de Fotos
+$fotosGaleria = [];
+$stmtGal = $conn->prepare("SELECT imagem, legenda FROM portfolio_galeria WHERE usuario_id = ? ORDER BY ordem ASC, id DESC");
+$stmtGal->bind_param("i", $usuarioId);
+$stmtGal->execute();
+$resGal = $stmtGal->get_result();
+while ($row = $resGal->fetch_assoc()) {
+    $fotosGaleria[] = $row;
+}
+$stmtGal->close();
+
+$conn->close();
+
+$fonteEscolhida  = $vis['fonte_familia'] ?? 'Inter';
+$corDestaque     = htmlspecialchars($usuario->getCorPersonalizada() ?: '#00b8c8');
+$corTexto        = htmlspecialchars($vis['cor_secundaria'] ?? '#0f172a');
+$corFundo        = htmlspecialchars($vis['cor_fundo'] ?? '#ffffff');
+$bannerTitulo    = $vis['banner_titulo'] ?? '';
+$bannerSubtitulo = $vis['banner_subtitulo'] ?? '';
+$estiloGaleria   = $vis['estilo_galeria'] ?? 'posts';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($usuario->getNome()) ?> — Portfólio | portFY.io</title>
+    <title><?= htmlspecialchars($usuario->getNome()) ?> — Portfólio</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap 5 & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- CSS Exclusivo do Portfólio -->
-    <link rel="stylesheet" href="../assets/css/portfolio.css">
+    <link rel="stylesheet" href="../assets/css/portfolio.css?v=<?= time() ?>">
 
     <style>
         :root {
             --cor-destaque: <?= $corDestaque ?>;
+            --cor-texto-custom: <?= $corTexto ?>;
+            --cor-fundo-custom: <?= $corFundo ?>;
+            --fonte-custom: '<?= htmlspecialchars($fonteEscolhida) ?>', sans-serif;
+        }
+
+        body.portfolio-page {
+            font-family: var(--fonte-custom);
+            background-color: var(--cor-fundo-custom);
+            color: var(--cor-texto-custom);
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+        }
+
+        h1, h2, h3, h4, .portfolio-name, .portfolio-brand {
+            font-family: var(--fonte-custom);
+        }
+
+        .gallery-zoom {
+            transition: transform 0.35s ease;
+            cursor: pointer;
+        }
+        .gallery-zoom:hover {
+            transform: scale(1.04);
         }
     </style>
 </head>
-<body class="portfolio-page <?= htmlspecialchars($classeTema) ?>" data-bs-spy="scroll" data-bs-target="#portfolioNavbar" data-bs-offset="90">
+<body class="portfolio-page <?= htmlspecialchars($classeTema) ?>">
 
-    <!-- BARRA DE PRÉ-VISUALIZAÇÃO DO DONO (Permite testar os 6 layouts na hora) -->
-    <?php if ($ehDono): ?>
-        <div class="bg-dark text-white py-2 px-3 small d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div class="d-flex flex-wrap align-items-center gap-1">
-                <span class="badge bg-info text-dark me-1">Pré-visualização</span>
-                <span class="opacity-75 me-1">Testar 6 layouts:</span>
-                <button type="button" class="btn btn-xs btn-outline-light py-0 px-2" onclick="mudarLayout('tema-minimal')">1. Minimal</button>
-                <button type="button" class="btn btn-xs btn-outline-light py-0 px-2" onclick="mudarLayout('tema-dark')">2. Dark Pro</button>
-                <button type="button" class="btn btn-xs btn-outline-light py-0 px-2" onclick="mudarLayout('tema-criativo')">3. Editorial</button>
-                <button type="button" class="btn btn-xs btn-outline-light py-0 px-2" onclick="mudarLayout('tema-split')">4. Split Lateral</button>
-                <button type="button" class="btn btn-xs btn-outline-light py-0 px-2" onclick="mudarLayout('tema-bento')">5. Bento Grid</button>
-                <button type="button" class="btn btn-xs btn-outline-light py-0 px-2" onclick="mudarLayout('tema-executivo')">6. Executivo</button>
-            </div>
-            <a href="dashboard.php" class="text-white text-decoration-none fw-semibold">
-                <i class="bi bi-arrow-left me-1"></i> Voltar ao Painel
-            </a>
-        </div>
-    <?php endif; ?>
-
-    <!-- =================================================================
-         NAVBAR FIXA PARA PERCORRER A PÁGINA
-    ================================================================== -->
-    <nav id="portfolioNavbar" class="navbar navbar-expand-md sticky-top portfolio-navbar py-3">
+    <!-- Navbar de Navegação -->
+    <nav class="navbar sticky-top py-3 portfolio-navbar">
         <div class="container">
-            <a class="navbar-brand portfolio-brand fw-bold" href="#topo">
+            <a href="#sobre" class="fw-bold text-decoration-none portfolio-brand">
                 <?= htmlspecialchars($usuario->getNome()) ?><span class="accent-dot">.</span>
             </a>
-
-            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#menuPortfolio" aria-controls="menuPortfolio" aria-expanded="false" aria-label="Alternar navegação">
-                <i class="bi bi-list fs-2 text-reset"></i>
-            </button>
-
-            <div class="collapse navbar-collapse justify-content-end" id="menuPortfolio">
-                <ul class="navbar-nav align-items-md-center gap-md-4 gap-2 pt-3 pt-md-0 portfolio-nav">
-                    <li class="nav-item">
-                        <a class="nav-link" href="#sobre">Sobre</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#projetos">Projetos</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#diferenciais">Especialidades</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#contato">Contato</a>
-                    </li>
-                    <li class="nav-item ms-md-2">
-                        <a href="#contato" class="btn btn-sm btn-portfolio-accent rounded-pill px-3 py-1.5 fw-semibold">
-                            Falar comigo
-                        </a>
-                    </li>
-                </ul>
+            <div class="d-flex flex-wrap gap-3 gap-md-4 portfolio-nav">
+                <a href="#sobre" class="nav-link p-0">Sobre</a>
+                <a href="#atuacao" class="nav-link p-0">Atuação</a>
+                <?php if (!empty($trajetorias)): ?>
+                    <a href="#trajetoria" class="nav-link p-0">Trajetória</a>
+                <?php endif; ?>
+                <a href="#projetos" class="nav-link p-0">Projetos</a>
+                <?php if (!empty($fotosGaleria)): ?>
+                    <a href="#galeria" class="nav-link p-0">Galeria</a>
+                <?php endif; ?>
+                <a href="#contato" class="nav-link p-0">Contato</a>
             </div>
         </div>
     </nav>
 
-    <!-- WRAPPER PRINCIPAL (Adapta-se ao layout Split Lateral ou Página Corrida) -->
-    <div id="topo" class="portfolio-main-wrapper">
+    <!-- Banner de Destaque (Opcional) -->
+    <?php if ($bannerTitulo !== '' || $bannerSubtitulo !== ''): ?>
+        <section class="py-4" style="background: linear-gradient(135deg, var(--cor-destaque), rgba(15, 23, 42, 0.9)); color: #ffffff;">
+            <div class="container py-2">
+                <?php if ($bannerTitulo !== ''): ?>
+                    <h2 class="h3 fw-bold mb-1"><?= htmlspecialchars($bannerTitulo) ?></h2>
+                <?php endif; ?>
+                <?php if ($bannerSubtitulo !== ''): ?>
+                    <p class="mb-0 opacity-90" style="max-width: 680px;"><?= htmlspecialchars($bannerSubtitulo) ?></p>
+                <?php endif; ?>
+            </div>
+        </section>
+    <?php endif; ?>
 
-        <!-- =============================================================
-             SEÇÃO 1: SOBRE / APRESENTAÇÃO
-        ============================================================== -->
-        <header id="sobre" class="portfolio-hero py-5">
+    <!-- Wrapper Principal (Suporta Fluxo Vertical e Split Lateral Fixo) -->
+    <div class="portfolio-main-wrapper py-4">
+
+        <!-- Apresentação / Hero -->
+        <header id="sobre" class="portfolio-hero py-4">
             <div class="container">
-                <div class="row align-items-center g-4 g-lg-5 hero-row">
-                    <!-- Foto de Perfil -->
-                    <div class="col-md-4 text-center hero-avatar-col">
+                <div class="row align-items-center g-4 hero-row">
+                    <div class="col-md-auto text-center hero-avatar-col">
                         <div class="portfolio-avatar-box mx-auto">
                             <?php if ($usuario->getFotoPerfil()): ?>
                                 <img src="../assets/uploads/<?= htmlspecialchars($usuario->getFotoPerfil()) ?>"
                                      alt="<?= htmlspecialchars($usuario->getNome()) ?>">
                             <?php else: ?>
-                                <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
-                                    <i class="bi bi-person display-1 text-secondary"></i>
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center fw-bold display-3 text-white"
+                                     style="background-color: var(--cor-destaque);">
+                                    <?= mb_strtoupper(mb_substr($usuario->getNome(), 0, 1)) ?>
                                 </div>
                             <?php endif; ?>
                         </div>
                     </div>
 
-                    <!-- Informações Pessoais -->
-                    <div class="col-md-8 hero-info-col">
-                        <span class="badge rounded-pill badge-accent mb-2">
+                    <div class="col hero-info-col">
+                        <p class="accent-link fw-semibold mb-1">
                             <?= htmlspecialchars($usuario->getTituloProfissional() ?? 'Profissional & Criador') ?>
-                        </span>
+                        </p>
                         <h1 class="portfolio-name mb-3"><?= htmlspecialchars($usuario->getNome()) ?></h1>
                         <p class="portfolio-bio mb-4">
-                            <?= nl2br(htmlspecialchars($usuario->getBiografia() ?? 'Bem-vindo ao meu portfólio profissional. Confira abaixo meus principais projetos e experiências.')) ?>
+                            <?= nl2br(htmlspecialchars($usuario->getBiografia() ?? 'Bem-vindo ao meu portfólio profissional.')) ?>
                         </p>
-
                         <div class="d-flex flex-wrap gap-2 hero-actions">
                             <a href="#projetos" class="btn btn-portfolio-accent rounded-pill px-4 py-2 fw-semibold">
                                 Ver Projetos
                             </a>
-                            <a href="mailto:<?= htmlspecialchars($usuario->getEmail()) ?>" class="btn btn-portfolio-outline rounded-pill px-4 py-2 fw-medium">
-                                <i class="bi bi-envelope me-1"></i> E-mail
+                            <a href="mailto:<?= htmlspecialchars($usuario->getEmail()) ?>" class="btn btn-portfolio-outline rounded-pill px-4 py-2 fw-semibold">
+                                Entrar em Contato
                             </a>
                         </div>
                     </div>
@@ -174,64 +209,142 @@ $corDestaque = htmlspecialchars($usuario->getCorPersonalizada() ?: '#00b8c8');
             </div>
         </header>
 
-        <!-- CONTEÚDO ROLÁVEL (Projetos + Especialidades + Contato) -->
+        <!-- Coluna de Conteúdo -->
         <div class="portfolio-content-column">
 
-            <!-- =========================================================
-                 SEÇÃO 2: VITRINE DE PROJETOS
-            ========================================================== -->
-            <section id="projetos" class="py-5">
+            <!-- SEÇÃO 1: ATUAÇÃO — ESPECIALIDADES & PROCESSO -->
+            <section id="atuacao" class="py-5">
                 <div class="container">
-                    <div class="d-flex justify-content-between align-items-end mb-4">
-                        <div>
-                            <span class="small text-uppercase fw-bold accent-link">Portfólio</span>
-                            <h2 class="h3 fw-bold mb-0">Projetos em Destaque</h2>
-                        </div>
-                        <span class="small opacity-75"><?= count($projetos) ?> trabalho(s)</span>
-                    </div>
+                    <span class="small fw-bold text-uppercase accent-link d-block mb-1">Atuação</span>
+                    <h2 class="h3 fw-bold mb-4">Especialidades & Processo</h2>
 
-                    <?php if (empty($projetos)): ?>
-                        <div class="portfolio-work-card rounded-4 border p-5 text-center">
-                            <i class="bi bi-folder2-open fs-1 opacity-50 d-block mb-2"></i>
-                            <p class="mb-0 opacity-75">Nenhum projeto publicado ainda.</p>
-                        </div>
-                    <?php else: ?>
-                        <div class="row g-4 projects-grid">
-                            <?php foreach ($projetos as $index => $proj): ?>
-                                <?php
-                                    // No layout Criativo Editorial (tema-criativo), o primeiro card ocupa 12 colunas
-                                    $isDestaqueEditorial = ($index === 0);
-                                ?>
-                                <div class="col-md-6 col-lg-4 project-col <?= $isDestaqueEditorial ? 'project-featured-col' : '' ?>">
-                                    <article class="portfolio-work-card h-100 rounded-4 border overflow-hidden d-flex flex-column">
-                                        <div class="project-media-wrapper bg-secondary-subtle">
-                                            <?php if ($proj->getImagem()): ?>
-                                                <img src="../assets/uploads/<?= htmlspecialchars($proj->getImagem()) ?>"
-                                                     alt="<?= htmlspecialchars($proj->getTitulo()) ?>">
-                                            <?php else: ?>
-                                                <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted">
-                                                    <i class="bi bi-image fs-1"></i>
-                                                </div>
-                                            <?php endif; ?>
+                    <div class="row g-4">
+                        <?php if (!empty($especialidades)): ?>
+                            <?php foreach ($especialidades as $esp): ?>
+                                <div class="col-md-4">
+                                    <div class="portfolio-work-card p-4 rounded-4 border h-100">
+                                        <i class="bi <?= htmlspecialchars($esp['icone']) ?> fs-3 mb-3 d-inline-block accent-link"></i>
+                                        <h3 class="h5 fw-bold mb-2"><?= htmlspecialchars($esp['titulo']) ?></h3>
+                                        <p class="small opacity-75 mb-0" style="line-height: 1.65;">
+                                            <?= nl2br(htmlspecialchars($esp['descricao'])) ?>
+                                        </p>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <div class="col-md-4">
+                                <div class="portfolio-work-card p-4 rounded-4 border h-100">
+                                    <i class="bi bi-layers fs-3 mb-3 d-inline-block accent-link"></i>
+                                    <h3 class="h5 fw-bold mb-2">Planejamento & Estratégia</h3>
+                                    <p class="small opacity-75 mb-0" style="line-height: 1.65;">
+                                        Estruturação clara de objetivos, arquitetura da solução e foco na experiência final.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="portfolio-work-card p-4 rounded-4 border h-100">
+                                    <i class="bi bi-code-square fs-3 mb-3 d-inline-block accent-link"></i>
+                                    <h3 class="h5 fw-bold mb-2">Execução & Qualidade</h3>
+                                    <p class="small opacity-75 mb-0" style="line-height: 1.65;">
+                                        Desenvolvimento responsivo, atenção aos detalhes visuais e entrega otimizada.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="portfolio-work-card p-4 rounded-4 border h-100">
+                                    <i class="bi bi-rocket-takeoff fs-3 mb-3 d-inline-block accent-link"></i>
+                                    <h3 class="h5 fw-bold mb-2">Resultados & Evolução</h3>
+                                    <p class="small opacity-75 mb-0" style="line-height: 1.65;">
+                                        Acompanhamento contínuo e melhorias orientadas a desempenho e conversão.
+                                    </p>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 2: TRAJETÓRIA PROFISSIONAL & ACADÊMICA -->
+            <?php if (!empty($trajetorias)): ?>
+                <section id="trajetoria" class="py-5">
+                    <div class="container">
+                        <span class="small fw-bold text-uppercase accent-link d-block mb-1">Experiência</span>
+                        <h2 class="h3 fw-bold mb-4">Trajetória Profissional & Acadêmica</h2>
+
+                        <div class="d-flex flex-column gap-3">
+                            <?php foreach ($trajetorias as $t): ?>
+                                <div class="portfolio-work-card p-4 rounded-4 border d-flex flex-column flex-sm-row align-items-start gap-3">
+                                    <?php if (!empty($t['imagem'])): ?>
+                                        <img src="../assets/uploads/<?= htmlspecialchars($t['imagem']) ?>"
+                                             alt="<?= htmlspecialchars($t['titulo']) ?>"
+                                             class="rounded-3 object-fit-cover flex-shrink-0 border"
+                                             style="width: 72px; height: 72px;">
+                                    <?php endif; ?>
+
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                            <h3 class="h5 fw-bold mb-0"><?= htmlspecialchars($t['titulo']) ?></h3>
+                                            <span class="badge rounded-pill badge-accent">
+                                                <?= $t['categoria'] === 'academica' ? 'Acadêmica' : 'Profissional' ?>
+                                            </span>
                                         </div>
 
+                                        <?php if (!empty($t['instituicao']) || !empty($t['periodo'])): ?>
+                                            <div class="small fw-semibold accent-link mb-2">
+                                                <?= htmlspecialchars(implode(' • ', array_filter([$t['instituicao'], $t['periodo']]))) ?>
+                                            </div>
+                                        <?php endif; ?>
+
+                                        <p class="small opacity-75 mb-0" style="line-height: 1.65;">
+                                            <?= nl2br(htmlspecialchars($t['descricao'])) ?>
+                                        </p>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </section>
+            <?php endif; ?>
+
+            <!-- SEÇÃO 3: VITRINE DE PROJETOS -->
+            <section id="projetos" class="py-5">
+                <div class="container">
+                    <span class="small fw-bold text-uppercase accent-link d-block mb-1">Portfólio</span>
+                    <h2 class="h3 fw-bold mb-4">Projetos em Destaque</h2>
+
+                    <?php if (empty($projetos)): ?>
+                        <p class="opacity-75">Nenhum projeto publicado ainda.</p>
+                    <?php else: ?>
+                        <div class="row g-4">
+                            <?php foreach ($projetos as $idx => $proj): ?>
+                                <div class="col-md-6 col-lg-4 project-col <?= $idx === 0 ? 'project-featured-col' : '' ?>">
+                                    <article class="portfolio-work-card rounded-4 border overflow-hidden h-100 d-flex flex-column">
+                                        <?php if ($proj->getImagem()): ?>
+                                            <div class="project-media-wrapper">
+                                                <img src="../assets/uploads/<?= htmlspecialchars($proj->getImagem()) ?>"
+                                                     alt="<?= htmlspecialchars($proj->getTitulo()) ?>">
+                                            </div>
+                                        <?php endif; ?>
+
                                         <div class="p-4 d-flex flex-column flex-grow-1 project-body-wrapper">
+                                            <h3 class="h5 fw-bold mb-1"><?= htmlspecialchars($proj->getTitulo()) ?></h3>
+
                                             <?php if ($proj->getTecnologias()): ?>
-                                                <div class="small accent-link fw-semibold mb-1">
+                                                <div class="small accent-link fw-semibold mb-2">
                                                     <?= htmlspecialchars($proj->getTecnologias()) ?>
                                                 </div>
                                             <?php endif; ?>
 
-                                            <h3 class="h5 fw-bold mb-2"><?= htmlspecialchars($proj->getTitulo()) ?></h3>
-
-                                            <p class="small opacity-75 flex-grow-1 mb-3">
+                                            <p class="small opacity-75 flex-grow-1 mb-3" style="line-height: 1.6;">
                                                 <?= nl2br(htmlspecialchars($proj->getDescricao())) ?>
                                             </p>
 
                                             <?php if ($proj->getLinkProjeto()): ?>
                                                 <div>
-                                                    <a href="<?= htmlspecialchars($proj->getLinkProjeto()) ?>" target="_blank"
-                                                       class="btn btn-sm btn-portfolio-accent rounded-pill px-3">
+                                                    <a href="<?= htmlspecialchars($proj->getLinkProjeto()) ?>"
+                                                       target="_blank"
+                                                       rel="noopener noreferrer"
+                                                       class="btn btn-sm btn-portfolio-accent rounded-pill px-3 fw-semibold">
                                                         Ver Projeto <i class="bi bi-arrow-up-right ms-1"></i>
                                                     </a>
                                                 </div>
@@ -245,94 +358,120 @@ $corDestaque = htmlspecialchars($usuario->getCorPersonalizada() ?: '#00b8c8');
                 </div>
             </section>
 
-            <!-- =========================================================
-                 SEÇÃO 3: ESPECIALIDADES & FORMA DE TRABALHO
-            ========================================================== -->
-            <section id="diferenciais" class="py-5">
-                <div class="container">
-                    <div class="mb-4">
-                        <span class="small text-uppercase fw-bold accent-link">Atuação</span>
-                        <h2 class="h3 fw-bold mb-0">Especialidades & Processo</h2>
-                    </div>
+            <!-- SEÇÃO 4: GALERIA DE FOTOS -->
+            <?php if (!empty($fotosGaleria)): ?>
+                <section id="galeria" class="py-5">
+                    <div class="container">
+                        <span class="small fw-bold text-uppercase accent-link d-block mb-1">Registros</span>
+                        <h2 class="h3 fw-bold mb-4">Galeria</h2>
 
-                    <div class="row g-4">
-                        <div class="col-md-4">
-                            <div class="portfolio-work-card h-100 rounded-4 border p-4">
-                                <i class="bi bi-layers fs-3 accent-link mb-3 d-inline-block"></i>
-                                <h3 class="h6 fw-bold">Planejamento & Estratégia</h3>
-                                <p class="small opacity-75 mb-0">Estruturação clara de objetivos, arquitetura da solução e foco na experiência final.</p>
+                        <?php if ($estiloGaleria === 'grade'): ?>
+                            <div class="row g-3">
+                                <?php foreach ($fotosGaleria as $foto): ?>
+                                    <div class="col-6 col-md-4">
+                                        <figure class="mb-0 overflow-hidden rounded-4 border shadow-sm" style="height: 220px;">
+                                            <img src="../assets/uploads/<?= htmlspecialchars($foto['imagem']) ?>"
+                                                 alt="<?= htmlspecialchars($foto['legenda'] ?? '') ?>"
+                                                 class="w-100 h-100 object-fit-cover gallery-zoom"
+                                                 onclick="abrirLightbox(this.src, this.alt)">
+                                        </figure>
+                                        <?php if (!empty($foto['legenda'])): ?>
+                                            <p class="small opacity-75 mt-2 mb-0"><?= htmlspecialchars($foto['legenda']) ?></p>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endforeach; ?>
                             </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="portfolio-work-card h-100 rounded-4 border p-4">
-                                <i class="bi bi-code-square fs-3 accent-link mb-3 d-inline-block"></i>
-                                <h3 class="h6 fw-bold">Execução & Qualidade</h3>
-                                <p class="small opacity-75 mb-0">Desenvolvimento responsivo, atenção aos detalhes visuais e entrega otimizada.</p>
+
+                        <?php elseif ($estiloGaleria === 'carrossel'): ?>
+                            <div id="carouselGaleria" class="carousel slide rounded-4 overflow-hidden shadow" data-bs-ride="carousel">
+                                <div class="carousel-inner">
+                                    <?php foreach ($fotosGaleria as $idx => $foto): ?>
+                                        <div class="carousel-item <?= $idx === 0 ? 'active' : '' ?>">
+                                            <img src="../assets/uploads/<?= htmlspecialchars($foto['imagem']) ?>"
+                                                 class="d-block w-100 object-fit-cover" style="height: 420px;"
+                                                 alt="<?= htmlspecialchars($foto['legenda'] ?? '') ?>">
+                                            <?php if (!empty($foto['legenda'])): ?>
+                                                <div class="carousel-caption d-block rounded-3 px-3 py-2" style="background: rgba(15, 23, 42, 0.75);">
+                                                    <p class="mb-0 small"><?= htmlspecialchars($foto['legenda']) ?></p>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <?php if (count($fotosGaleria) > 1): ?>
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#carouselGaleria" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#carouselGaleria" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    </button>
+                                <?php endif; ?>
                             </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="portfolio-work-card h-100 rounded-4 border p-4">
-                                <i class="bi bi-rocket-takeoff fs-3 accent-link mb-3 d-inline-block"></i>
-                                <h3 class="h6 fw-bold">Resultados & Evolução</h3>
-                                <p class="small opacity-75 mb-0">Acompanhamento contínuo e melhorias orientadas a desempenho e conversão.</p>
+
+                        <?php else: ?>
+                            <div class="d-flex flex-column gap-4" style="max-width: 720px;">
+                                <?php foreach ($fotosGaleria as $foto): ?>
+                                    <article class="portfolio-work-card p-3 rounded-4 border">
+                                        <img src="../assets/uploads/<?= htmlspecialchars($foto['imagem']) ?>"
+                                             alt="<?= htmlspecialchars($foto['legenda'] ?? '') ?>"
+                                             class="w-100 rounded-3 object-fit-cover gallery-zoom"
+                                             style="max-height: 460px;"
+                                             onclick="abrirLightbox(this.src, this.alt)">
+                                        <?php if (!empty($foto['legenda'])): ?>
+                                            <p class="small opacity-75 mt-3 mb-0 px-1" style="line-height: 1.6;">
+                                                <?= nl2br(htmlspecialchars($foto['legenda'])) ?>
+                                            </p>
+                                        <?php endif; ?>
+                                    </article>
+                                <?php endforeach; ?>
                             </div>
-                        </div>
+                        <?php endif; ?>
                     </div>
+                </section>
+            <?php endif; ?>
+
+        </div>
+    </div>
+
+    <!-- Rodapé / Contato -->
+    <footer id="contato" class="py-5 border-top border-opacity-10 mt-5">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 small">
+            <div>
+                <strong><?= htmlspecialchars($usuario->getNome()) ?></strong>
+                <?php if ($usuario->getEndereco()): ?>
+                    • <?= htmlspecialchars($usuario->getEndereco()) ?>
+                <?php endif; ?>
+            </div>
+            <div class="d-flex flex-wrap gap-3 justify-content-center">
+                <span><i class="bi bi-envelope me-1 accent-link"></i> <?= htmlspecialchars($usuario->getEmail()) ?></span>
+                <?php if ($usuario->getTelefone()): ?>
+                    <span><i class="bi bi-telephone me-1 accent-link"></i> <?= htmlspecialchars($usuario->getTelefone()) ?></span>
+                <?php endif; ?>
+            </div>
+            <div class="opacity-50">Criado com portFY.io</div>
+        </div>
+    </footer>
+
+    <!-- Modal Lightbox -->
+    <div class="modal fade" id="modalLightbox" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-transparent border-0 text-center">
+                <div class="modal-body p-0 position-relative">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 bg-dark p-2 rounded-circle"
+                            data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    <img id="lightboxImg" src="" alt="" class="img-fluid rounded-4 shadow-lg" style="max-height: 82vh;">
+                    <p id="lightboxLegenda" class="text-white small mt-2 mb-0"></p>
                 </div>
-            </section>
-
-            <!-- =========================================================
-                 SEÇÃO 4: CONTATO & RODAPÉ
-            ========================================================== -->
-            <footer id="contato" class="py-5 border-top border-opacity-10 mt-4">
-                <div class="container">
-                    <div class="portfolio-work-card rounded-4 border p-4 p-md-5 mb-4">
-                        <div class="row align-items-center gy-3">
-                            <div class="col-md-7">
-                                <h2 class="h4 fw-bold mb-1">Vamos conversar sobre seu próximo projeto?</h2>
-                                <p class="small opacity-75 mb-0">
-                                    <?php if ($usuario->getEndereco()): ?>
-                                        <i class="bi bi-geo-alt me-1 accent-link"></i> <?= htmlspecialchars($usuario->getEndereco()) ?> •
-                                    <?php endif; ?>
-                                    <i class="bi bi-envelope me-1 accent-link"></i> <?= htmlspecialchars($usuario->getEmail()) ?>
-                                    <?php if ($usuario->getTelefone()): ?>
-                                        • <i class="bi bi-telephone ms-1 me-1 accent-link"></i> <?= htmlspecialchars($usuario->getTelefone()) ?>
-                                    <?php endif; ?>
-                                </p>
-                            </div>
-                            <div class="col-md-5 text-md-end">
-                                <a href="mailto:<?= htmlspecialchars($usuario->getEmail()) ?>" class="btn btn-portfolio-accent rounded-pill px-4 py-2 fw-semibold">
-                                    Enviar Mensagem
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small opacity-50 gap-2">
-                        <span>© <?= date('Y') ?> <?= htmlspecialchars($usuario->getNome()) ?></span>
-                        <span>Criado com <strong>portFY.io</strong></span>
-                    </div>
-                </div>
-            </footer>
-
+            </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Fecha o menu mobile automaticamente ao clicar em um link da navbar
-        document.querySelectorAll('#menuPortfolio .nav-link').forEach(link => {
-            link.addEventListener('click', () => {
-                const navbarCollapse = document.getElementById('menuPortfolio');
-                if (navbarCollapse.classList.contains('show')) {
-                    new bootstrap.Collapse(navbarCollapse).hide();
-                }
-            });
-        });
-
-        // Alterna entre as 6 estruturas de layout no modo pré-visualização
-        function mudarLayout(classeLayout) {
-            document.body.className = 'portfolio-page ' + classeLayout;
+        function abrirLightbox(src, legenda) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxLegenda').textContent = legenda || '';
+            new bootstrap.Modal(document.getElementById('modalLightbox')).show();
         }
     </script>
 </body>
